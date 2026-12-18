@@ -30,6 +30,10 @@ Do this each time an element is added to a screen.
    | Informational `UIImageView` | `setContentDescription(_:)` |
    | `UITextField` | `setAccessibilityDescription(label:hint:)` |
 
+   **Read the project's helper bodies before using this table.** Equivalent helpers differ on `nil`:
+   the bundled `setAccessibility(label: nil, …)` *keeps* the existing label, but a helper that does
+   `accessibilityLabel = label` *clears* it. Until you have read the helper, don't pass `nil` for a
+   label you need to keep; set the other property directly instead.
 5. **Reading order.** If the screen sets `view.accessibilityElements`, add the element in position.
    ⚠️ Cast **every** element `as Any` (array is `[Any]?`; mixed outlet types otherwise fail to compile):
    ```swift
@@ -105,6 +109,18 @@ or helper calls.
 
 **Key convention (default):** `ax_<screen>_<element>_<label|hint|announcement>`, snake_case.
 `label` = spoken name · `hint` = what activation does · `announcement` = dynamic message.
+
+**Scope comes from config, not from guessing.** The languages that receive keys, the placeholder
+marker (e.g. `(TRANSLATE)`) and the key placement are defined in `.ios-wcag.md`. If it is missing,
+stop and ask (SKILL.md Step 0). You may propose a guess ("these three languages already have `ax_`
+keys") but confirm it before writing files. Don't invent a marker.
+
+**Remote / server-driven strings.** Some apps resolve strings at runtime from a JSON/plist file or
+a translation-service SDK before falling back to `.strings`. Detect it: read the body of the
+project's localization helper (`localized()` or similar) for a dictionary, JSON or SDK lookup that
+runs before `NSLocalizedString`; look for bundled JSON/plist files named like `strings`,
+`translations` or `localization`. If found, ask the user whether new keys belong there, in the
+`.strings` files, or both.
 
 **Process per screen:**
 1. Inventory every string passed to `makeButton(label:hint:)`, `setAccessibility`,
@@ -192,8 +208,11 @@ override func viewDidAppear(_ animated: Bool) {
 
 ## 7 — Extension template (one extension per screen)
 
-Match this exactly for new screens; align older screens when touching them anyway. Order: register/
-deregister → `@objc` handlers → the three setup methods.
+Use this for **new or fully converted screens**. For a small fix on an existing screen (one element,
+one label), add only to that screen's existing `setupAccessibility()` (or equivalent) and don't
+introduce observers, a contrast manager or the full extension just to host it. If the screen has no
+such method, add the one method, not the template. Order: register/deregister → `@objc` handlers →
+the three setup methods.
 ```swift
 extension ScreenVC {
     private func registerForAccessibilityNotifications() {
@@ -235,7 +254,7 @@ extension ScreenVC {
 - [ ] `view.accessibilityElements` in visual order, all `as Any`
 - [ ] Back button has label/traits so focus posts work
 - [ ] Return-focus restoration (§6)
-- [ ] Tables/collections per §2; groupings per §3
+- [ ] Tables/collections per §2; groupings per §3; group position §10; row info+action §11; field labels §12
 - [ ] All strings localized per §4; key counts equal across in-scope languages
 - [ ] **Errors:** every validation error calls `announceError(_:focusOn:)` with a localized string;
       `setErrorState()` does so, and state methods are re-applied from `applyContrastColors()`
@@ -251,6 +270,9 @@ build custom URLs with `URL(string:)` optional binding, never force-unwrap.
 
 ## 9 — Verification
 
+If the agent may not build or run the app (project rule, no device), use the **static-only tier**
+and hand-off checklist in `testing.md` §0 instead of this list, and say which tier applies.
+
 - [ ] Builds with no new warnings
 - [ ] VoiceOver traversal logical on all touched screens
 - [ ] Interactive containers have `.button` + label; decorative images are not elements
@@ -259,3 +281,63 @@ build custom URLs with `URL(string:)` optional binding, never force-unwrap.
 - [ ] Helpers unit-tested (XCTest + `UIAccessibility` assertions)
 - [ ] Every focus target **actually receives focus on a device/simulator with VoiceOver** — code
       review cannot catch the `UIBarButtonItem`/`String`/`UIViewController` silent no-ops
+
+## 10 — Position in a group ("x of y") — WCAG 1.3.1, 4.1.2
+
+Chips, checkboxes, radio buttons and custom segmented groups must tell VoiceOver where an item
+sits. Native `UISegmentedControl` and `UITabBar` already do; don't add it there.
+
+1. **Label:** `"<name>, <index> of <count>"` from one localized format key (`"%@, %d of %d"`).
+   Grep the strings files for an existing positional key and reuse it; add one only if none exists.
+2. **Stable order:** index by an explicit order (sort by `tag`, or by an array you own), never by
+   outlet-collection order — it follows connection order, not what the user sees.
+3. **Count only members that take part** (visible, in the group), recomputed when the set changes.
+4. **State separately from position:** selected → `.selected` trait; checkbox on/off →
+   `accessibilityValue` (localized "checked"/"unchecked"). Don't bake state into the label.
+5. **Components that rebuild their own label** (a `updateUI()`/`configure()`/`didSet` that assigns
+   `accessibilityLabel`) will overwrite a position set from outside. Give the component the position
+   as state (e.g. `groupPosition: (index: Int, count: Int)?`) and compose the label inside its own
+   rebuild. Editing the shared component this way is additive; see SKILL.md rule 2.
+6. Re-apply after every data change, since the group's size or order may have changed.
+
+## 11 — One row, info plus action
+
+When a row shows information and also has an action (a "+ Add", "Delete", "Edit" control), expose
+**one** element with the action as a custom action instead of two stops.
+
+```swift
+row.isAccessibilityElement = true
+row.accessibilityLabel = [title.text, subtitle.text].compactMap { $0 }.joined(separator: ", ")
+row.accessibilityCustomActions = actionButton.isEnabled && !actionButton.isHidden
+    ? [UIAccessibilityCustomAction(name: loc("ax_row_action")) { [weak actionButton] _ in
+          guard let b = actionButton, b.isEnabled else { return false }
+          b.sendActions(for: .touchUpInside); return true }]
+    : nil                                              // disabled/hidden → no action offered
+actionButton.isAccessibilityElement = false            // hidden from VoiceOver, still works for touch
+```
+- Rebuild on every bind, so the action tracks the control's enabled/hidden state. The handler
+  returns `false` if the action can't run.
+- The action name is a localized verb phrase; for repeated rows include the row name so it is unique.
+- **Rows whose tap is a gesture recognizer** (no button to call): the row's default double-tap
+  triggers the recognizer through a synthesized tap at the activation point. Give the row a
+  `.button` trait and confirm the tap point lies inside the view that owns the recognizer. If the
+  recognizer lives on a different view, override `accessibilityActivate()` to call the same handler
+  and return `true`. Use custom actions only for the *secondary* actions.
+
+## 12 — Form field labels — WCAG 1.3.1, 2.5.3, 3.3.2, 4.1.2
+
+- **Label vs value.** `accessibilityLabel` = what the field *is* ("Date of birth");
+  `accessibilityValue` = what it *holds* ("12 May 1990"). Never put the value in the label, and
+  never set a value equal to the label (read twice).
+- **Visible label next to a field** (a sibling `UILabel`): set the field's label from the sibling's
+  live text, then hide the sibling from VoiceOver so it isn't read twice:
+  `field.accessibilityLabel = captionLabel.text; captionLabel.isAccessibilityElement = false`.
+  Re-run when the caption text changes.
+- **Pickers / combo boxes / drop-downs** (a control that opens a list): label = the field name,
+  value = the current selection (or localized "none selected"), trait `.button`. A hint only if
+  the result of activation isn't obvious.
+- **Free-text / notes fields:** keep a **persistent visible label**. A placeholder disappears on
+  input and is not a label (3.3.2); don't rely on it as the only name.
+- **Checkbox / radio groups:** give the group a title (heading or labelled container); each option
+  gets its text as the label, state per §10, and position per §10.
+- Errors: announce per `announceError` and keep the error text reachable next to the field (3.3.1).

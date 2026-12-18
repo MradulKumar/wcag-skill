@@ -3,6 +3,27 @@
 What each tool can and cannot prove. Use it to fill in the **Validation** field of an audit finding
 and to decide what is `[manual]` in the report (SKILL.md rule 6).
 
+## 0 — Static-only tier (when the agent can't build or run VoiceOver)
+
+Use when the project forbids building/running from the agent, or no device is available. Report it
+as "Static", never as a pass for behavior. Run what applies:
+
+- Every string passed to `makeButton`/`setAccessibility`/`announce*` is a localized key (grep the call sites).
+- Every new key exists in the base strings file and counts match across in-scope languages
+  (`accessibility-elements.md` §4 sync check); keys are not duplicated.
+- Every new `@IBOutlet` has a `<outlet>` connection, and edited interface files parse: `xmllint --noout <file>`.
+- No `accessibilityConfiguration` label remains on dynamic-text elements.
+- Every `accessibilityElements` entry is declared and cast `as Any`.
+- For any shared component edited: list its callers (`grep -rn <TypeName>`) and say which were not checked.
+
+**Hand-off checklist for the user** (everything the agent could not prove), per touched screen:
+- [ ] VoiceOver readout of each changed element matches the expected string (record it)
+- [ ] Swipe order matches visual order; focus lands where intended after open, close and error
+- [ ] Group position, custom actions and field label/value read as designed
+- [ ] Accessibility Inspector audit shows no new issues
+- [ ] Largest Dynamic Type size and landscape: nothing clipped
+- [ ] Each language in scope reads its own string, not a raw key
+
 ## 1 — Automated: XCUITest accessibility audit (Xcode 15+, iOS 17+)
 
 ```swift

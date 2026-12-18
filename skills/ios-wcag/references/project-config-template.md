@@ -18,6 +18,9 @@ have to guess. Every field is optional; delete what doesn't apply.
   - Languages that receive accessibility keys: <e.g. en, es, fr-CA>
   - New-key placement: append at end of file, under `/* Accessibility — <Screen> */`
   - Placeholder marker for untranslated copies: `(TRANSLATE)`
+  - Remote / server-driven strings: <none | file or SDK name> — new keys go to: <strings files | remote | both>
+- Interface-file edits (hand-adding outlets to storyboards/XIBs): allowed | code-only
+- Agent may build/run the app: yes | no (no → static-only verification, `testing.md` §0)
 - Screen UI sources: <storyboards | xibs | code | mixed>
 - Languages: <Swift | Objective-C | mixed> (ObjC bridges for color/font helpers: <names>)
 - Tests: <unit target name> / <UI test target name>

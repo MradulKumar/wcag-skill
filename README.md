@@ -25,6 +25,7 @@ localization, helpers) instead of assuming any.
 | VoiceOver elements, labels/hints, reading order, focus, dialogs, tables, localized a11y strings, touch targets | `references/accessibility-elements.md` | 1.1.1, 1.3.1, 2.4.3, 2.5.8, 3.3.1, 4.1.2, 4.1.3 |
 | Portrait + landscape: scroll views, keyboard handling, rotation, VoiceOver order | `references/orientation.md` | 1.3.4, 1.4.4, 1.4.10 |
 | Voice Control, Switch Control, Full Keyboard Access, custom actions, Reduce Motion, Differentiate Without Color, Large Content Viewer, headings | `references/assistive-tech.md` | 1.4.1, 2.1.1, 2.3.3, 2.5.1, 2.5.3 |
+| Finding → code triage (readout to file, which screen is live, controls with no outlet) | `references/triage.md` | any |
 | Accessibility audit in XCUITest, Inspector, manual test matrix | `references/testing.md` | evidence for all |
 
 Plus `assets/AccessibilityHelpers.swift` — optional drop-in helpers (`makeButton`, `makeDecorative`,

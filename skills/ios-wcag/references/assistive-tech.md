@@ -96,6 +96,8 @@ Use this only for controls that must stay fixed; body content scales with Dynami
 ## 7 — Headings & rotors (WCAG 1.3.1, 2.4.1, 2.4.6)
 
 - Section titles get the `.header` trait (`makeHeading()` in the helpers). VoiceOver users jump by heading; a screen with sections and no headings is slow to navigate.
+- **A heading carries only its title.** No position ("x of y") and no `accessibilityValue`; position
+  belongs to the items inside the section. A value equal to the label makes VoiceOver read the title twice.
 - Long, structured content (search results, chat) may expose a custom rotor with `accessibilityCustomRotors` (e.g. "Unread messages"). Add only when headings are not enough.
 - Table/collection section headers: set `.header` on the header view, not on every row.
 
