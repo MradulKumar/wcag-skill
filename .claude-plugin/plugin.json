@@ -1,0 +1,10 @@
+{
+  "name": "wcag",
+  "description": "Audit and fix apps for WCAG 2.2 AA: iOS (UIKit), Android (Compose/Views), web, and React Native skills sharing one audit, approve, implement, validate workflow.",
+  "version": "0.1.0",
+  "author": { "name": "MradulKumar", "url": "https://github.com/MradulKumar" },
+  "homepage": "https://github.com/MradulKumar/wcag-skill",
+  "repository": "https://github.com/MradulKumar/wcag-skill",
+  "license": "Apache-2.0",
+  "keywords": ["accessibility", "wcag", "a11y", "voiceover", "talkback", "ios", "android", "web", "react-native"]
+}

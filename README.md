@@ -35,7 +35,7 @@ Plus `assets/AccessibilityHelpers.swift` — optional drop-in helpers (`makeButt
 **Claude Code plugin (all four skills):**
 
 ```
-/plugin marketplace add <you>/wcag-skill
+/plugin marketplace add MradulKumar/wcag-skill
 /plugin install wcag@wcag-skill
 ```
 
@@ -44,7 +44,7 @@ Skills then appear as `wcag:ios-wcag`, `wcag:android-wcag`, `wcag:web-wcag`, `wc
 **Script install (Claude Code + Copilot, or a single skill):**
 
 ```bash
-git clone https://github.com/<you>/ios-wcag-skill && cd ios-wcag-skill
+git clone https://github.com/MradulKumar/wcag-skill && cd wcag-skill
 
 ./install.sh --list                                # available skills
 ./install.sh ios-wcag /path/to/your/ios-project    # Claude Code + Copilot, project-level (commit the result)

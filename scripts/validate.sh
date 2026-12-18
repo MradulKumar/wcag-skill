@@ -41,5 +41,12 @@ if grep -rniE 'dario|mydario|lokalise|coralogix|gTWalsheim|mtbprograms' skills R
   err "project-specific term found above — generalize it"
 fi
 
+# 7. Plugin manifests parse, and the marketplace plugin name matches plugin.json
+for j in .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+  python3 -c 'import json,sys; json.load(open(sys.argv[1]))' $j 2>/dev/null || err "$j missing or invalid JSON"
+done
+python3 -c 'import json; assert json.load(open(".claude-plugin/plugin.json"))["name"]==json.load(open(".claude-plugin/marketplace.json"))["plugins"][0]["name"]' 2>/dev/null \
+  || err "plugin.json name != marketplace.json plugin name"
+
 [ $fail -eq 0 ] && echo "OK"
 exit $fail

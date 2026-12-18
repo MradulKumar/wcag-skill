@@ -1,0 +1,16 @@
+{
+  "name": "wcag-skill",
+  "owner": { "name": "MradulKumar", "url": "https://github.com/MradulKumar" },
+  "metadata": { "description": "WCAG 2.2 AA accessibility skills for iOS, Android, web and React Native." },
+  "plugins": [
+    {
+      "name": "wcag",
+      "source": "./",
+      "description": "Audit and fix apps for WCAG 2.2 AA: iOS (UIKit), Android, web and React Native skills.",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["accessibility", "wcag", "a11y"]
+    }
+  ]
+}
