@@ -32,6 +32,13 @@ than scattering `UIColor(named:)` calls.
 7. **`applyContrastColors()` only re-assigns registry colors** — no `if highContrast` branching.
    The registry selects the variant.
 8. **Never call `UIColor(named:)` directly in view controllers** — go through the registry.
+9. **CGColor values never adapt.** `layer.borderColor`, `shadowColor` and similar are resolved once;
+   set them in `applyContrastColors()` and re-set on every contrast change.
+10. **No stored color constants** anywhere (components too): a `static let` `UIColor`/`CGColor`
+    resolves once. Make it a computed property or assign it inside `applyContrastColors()`.
+11. **State-dependent colors** (error, success, selected, invalid): store the *state*, and have
+    `applyContrastColors()` re-apply the current state's colors. Normal-contrast values stay
+    exactly as they were.
 
 ## Fonts
 
@@ -52,8 +59,8 @@ than scattering `UIColor(named:)` calls.
 - On `UIButton`, set the font on the button (configuration-aware helper), not `titleLabel?.font`;
   iOS 15+ `UIButton.Configuration` ignores `titleLabel.font`.
 - Text views that host tappable links also need `adjustsFontForContentSizeCategory = true`.
-- Fixed-height layouts clip at accessibility sizes → apply the scroll-view pattern in
-  `orientation.md` (ask first; it is a layout change).
+- Fixed-height layouts clip at accessibility sizes → make the layout grow (`text-scaling-layout.md`);
+  only if content still overflows, apply the scroll-view pattern in `orientation.md` (ask first; layout change).
 
 ## Per-screen checklist
 

@@ -17,6 +17,7 @@ have to guess. Every field is optional; delete what doesn't apply.
   - Accessibility key convention: `ax_<screen>_<element>_<label|hint|announcement>`
   - Languages that receive accessibility keys: <e.g. en, es, fr-CA>
   - New-key placement: append at end of file, under `/* Accessibility — <Screen> */`
+  - Language policy for `ax_` keys: designated languages only | all languages
   - Placeholder marker for untranslated copies: `(TRANSLATE)`
   - Remote / server-driven strings: <none | file or SDK name> — new keys go to: <strings files | remote | both>
 - Interface-file edits (hand-adding outlets to storyboards/XIBs): allowed | code-only

@@ -24,7 +24,7 @@ ATF checks are heuristics: they find missing or suspicious text, not whether the
 - **Units:** text in `sp` only. Text sized in `dp` or `px` ignores the user's font scale (ATF `TextSizeCheck` flags non-`sp` text, and separately toolbar titles in `dip` and dialog titles / tabs in `px`).
 - **Fixed containers:** a `TextView` with fixed `layout_width`/`layout_height`, or a fixed-size parent, holding scalable text will clip when scaled (ATF flags fixed width, fixed height, both, and fixed-size view groups). Use `wrap_content` / `minHeight`, not exact heights.
 - **Test at:** default, 1.3x, 1.5x, 2.0x, and the largest scale the device allows. Android scaling can be nonlinear.
-- **Check:** no clipped or overlapping text, buttons and inputs grow with text, wrapping works, nothing essential is truncated.
+- **Check:** no clipped or overlapping text, buttons and inputs grow with text, wrapping works, nothing essential is truncated. Layout rules: `text-scaling-layout.md`.
 
 ## Screen reader (TalkBack) — WCAG 1.1.1, 1.3.1, 1.3.2, 2.4.3, 2.4.4, 4.1.2, 4.1.3
 

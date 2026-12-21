@@ -4,6 +4,25 @@ What each tool can and cannot prove. Use it for the **Validation** field of a fi
 what is **Manual** or **Not verified** in the report. API names move between releases: confirm them
 against the project's library versions before writing test code.
 
+## 0 — Static-only tier (when the agent can't build, lint or run an emulator)
+
+Report it as "Static", never as a pass for behavior. Run what applies:
+- Every edited layout/manifest parses (`xmllint --noout`), no duplicate `android:id` in a layout.
+- Every `R.string.*` / `@string/*` used in changed files exists in `values/strings.xml`, and new accessibility
+  strings exist in each in-scope `values-xx` (counts match; no duplicates).
+- No hard-coded user-facing literal passed to `contentDescription`, `stateDescription`, `announceForAccessibility`.
+- No private method collides with a base-class hook (`applyAccessibility`, `applyColors`, `applyFonts`).
+- For any shared component edited: list its usages (`grep -rn <Name>`) and say which were not checked.
+- Stale `tools:ignore`/`@SuppressLint`/lint-baseline entries for accessibility checks are listed, not removed.
+
+**Hand-off checklist for the user** (everything the agent could not prove), per touched screen:
+- [ ] TalkBack readout of each changed element matches the expected string (record it)
+- [ ] Swipe order matches visual order; focus lands correctly after open, close and error
+- [ ] Position, custom actions, field name/value and sliders read as designed
+- [ ] Accessibility Scanner / ATF shows no new issues
+- [ ] Font scale at the largest setting and landscape: nothing clipped
+- [ ] Each in-scope language reads its own string; Voice Access reaches every control
+
 ## 1 — Automated accessibility checks (ATF)
 
 Compose (`androidx.compose.ui:ui-test-junit4-accessibility`):

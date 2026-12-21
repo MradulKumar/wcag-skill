@@ -31,6 +31,7 @@ Never invent project paths or type names. Use what exists; propose additions, do
 |---|---|
 | Landscape, rotation, keyboard hiding fields, clipped content, scroll view | `references/orientation.md` |
 | Fonts, Dynamic Type, contrast, colors | `references/fonts-contrast.md` |
+| Text clips/truncates/overlaps at large sizes, fixed heights, layout that must grow or re-measure when text size changes | `references/text-scaling-layout.md` |
 | VoiceOver, labels, hints, reading order, focus, announcements, localization of a11y strings, touch targets | `references/accessibility-elements.md` |
 | Voice Control, Switch Control, keyboard access, custom actions/gestures, Reduce Motion, Differentiate Without Color, Large Content Viewer, headings/rotors | `references/assistive-tech.md` |
 | How to test or prove a fix, accessibility audit in XCUITest, Inspector, manual test matrix | `references/testing.md` |
@@ -46,7 +47,7 @@ readout to code, decide which implementation is live, then continue below.
 ## Step 2 — Per-screen order (full compliance)
 
 1. **Orientation / layout** — layout moves first, because elements change container, not identity.
-2. **Fonts & contrast**
+2. **Fonts & contrast**, then text-growth layout (`text-scaling-layout.md`) when text can clip
 3. **Accessibility elements & localization**
 4. **Verify**, then report.
 
@@ -65,6 +66,12 @@ Read the whole screen first: view controller, its XIB/storyboard scene, base cla
 5. **Do not touch vendored/third-party code or generated files.**
 6. **Don't mark work verified unless it was.** Say plainly what was not built, run on a simulator, or tested with VoiceOver.
 7. **When a screen exposes a case the references don't cover**, finish with the closest rule, then tell the user what was new and propose a rule (this is how the references grow — see CONTRIBUTING.md).
+
+## Parallel work
+
+When splitting a run across agents, split by **disjoint files** (one screen's class + its xib/storyboard
+per agent). Tell every agent not to touch shared components or the strings files; collect new keys
+and shared-component changes and apply them once, centrally.
 
 ## Task status vocabulary
 

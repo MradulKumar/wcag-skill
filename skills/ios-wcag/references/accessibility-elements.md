@@ -122,6 +122,12 @@ runs before `NSLocalizedString`; look for bundled JSON/plist files named like `s
 `translations` or `localization`. If found, ask the user whether new keys belong there, in the
 `.strings` files, or both.
 
+**Everything WCAG-related uses the `ax_` prefix, error messages included.** Error text that is
+shown or announced is never a hard-coded literal: give it a key (`ax_<screen>_error_<name>`).
+
+**Language policy** (from config; ask if missing): either mirror new keys only to the languages the
+project designates, or to all of them. Don't pick one yourself.
+
 **Process per screen:**
 1. Inventory every string passed to `makeButton(label:hint:)`, `setAccessibility`,
    `setAccessibilityDescription`, `setContentDescription`, `announce*`; assign candidate keys.
@@ -299,6 +305,9 @@ sits. Native `UISegmentedControl` and `UITabBar` already do; don't add it there.
    as state (e.g. `groupPosition: (index: Int, count: Int)?`) and compose the label inside its own
    rebuild. Editing the shared component this way is additive; see SKILL.md rule 2.
 6. Re-apply after every data change, since the group's size or order may have changed.
+7. **Radio / segmented groups:** label `"<name>, <n> of <total>"`; hint "Double tap to select",
+   built from localized parts (a shared "double tap to" key plus a verb key) so each language
+   keeps natural word order; the selected state comes from the `.selected` trait, never the hint.
 
 ## 11 — One row, info plus action
 
@@ -341,3 +350,32 @@ actionButton.isAccessibilityElement = false            // hidden from VoiceOver,
 - **Checkbox / radio groups:** give the group a title (heading or labelled container); each option
   gets its text as the label, state per §10, and position per §10.
 - Errors: announce per `announceError` and keep the error text reachable next to the field (3.3.1).
+
+## 13 — Base view without a view controller (custom views, cells)
+
+For views that have no view controller, put the hooks in the base class once:
+- Overridable `setupFonts()`, `setupAccessibility()`, `applyContrastColors()` (empty defaults).
+- An **idempotent** `registerForAccessibilityNotifications()` that observes the contrast change and
+  `UIContentSizeCategory.didChangeNotification` (remove first or keep a flag, so calling it twice
+  can't double-register), and a `deinit` that removes the observers.
+- Subclasses call all four from their `setup()`. The text-size handler re-runs `setupFonts()`
+  (then `invalidateIntrinsicContentSize()`, see `text-scaling-layout.md`); the contrast handler
+  re-runs `applyContrastColors()`.
+- **No duplicate observers:** if a base class already registers one of them, subclasses must not
+  register it again, or colors apply twice. Grep the base chain before adding.
+- **Dynamic subviews** (rows/checkboxes built later from model data): apply fonts, colors and
+  accessibility to them *after* they are built, and have the building code call the accessibility
+  setup again at the end — otherwise they miss every setup that ran at `awakeFromNib`.
+- Name check: no `private` method in a subclass may share a name with a base-class hook.
+
+## 14 — Targets, useless controls, availability announcements
+
+- **Tap targets:** make a checkbox's caption tappable too, with a hit area of at least 44 pt (one
+  control, or a caption that forwards to it). Don't add the gesture recognizer in
+  `viewWillAppear`/`viewDidAppear`: it is re-added on every appearance and can toggle the box twice;
+  add it once in setup, or use a real button.
+- **Useless controls:** a full-size transparent button with an empty handler is hidden from
+  VoiceOver (`isAccessibilityElement = false`); decorative images are marked decorative.
+- **Announce availability:** when a control becomes available (a "send again" button after a timer),
+  post a localized announcement on the disabled → enabled transition only
+  (`UIAccessibility.post(notification: .announcement, argument: …)`).

@@ -16,6 +16,7 @@ Examples use `loc("key")` as a stand-in for it.
 | `isAccessibilityElement = false` on an interactive control | Never hide controls; only decorative content is hidden |
 | Hint repeats the label, or exists "just in case" | Delete it; hint only when the result of the action is not obvious |
 | Tap handled by `UITapGestureRecognizer` on a plain `UIView` | Use `UIButton`; if impossible, `.button` trait + label + `accessibilityActivate()` (see `accessibility-elements.md` §1) |
+| Full-size transparent button with an empty handler | Hide it from VoiceOver (`isAccessibilityElement = false`); decorative images `makeDecorative()` |
 | Hardcoded text color (`.black`, `.gray`) | Semantic color (`.label`, `.secondaryLabel`) or the project's high-contrast-aware token |
 | Fixed font size | Text style / `UIFontMetrics` (see `fonts-contrast.md`) |
 
@@ -34,6 +35,9 @@ checkoutButton.accessibilityUserInputLabels = [loc("a11y.checkout.alt1"),  // "P
 - `accessibilityUserInputLabels` is ordered by preference and is localized like any a11y string.
 - Repeated controls (every row has "Delete") need unique names ("Delete Alice") or users cannot target them; "show numbers" is a fallback, not a fix.
 - Custom views must be `isAccessibilityElement` or Voice Control will not see them.
+- **Remove placeholder visible titles** such as the default "Button" — Voice Control and VoiceOver
+  take them as the name. A button with no visible title still needs an `accessibilityLabel`.
+- Add `accessibilityUserInputLabels` wherever the spoken name differs from the visible text.
 
 ## 3 — Switch Control & custom actions (WCAG 2.1.1, 2.5.1)
 
@@ -50,7 +54,10 @@ cell.accessibilityCustomActions = [
 ```
 - The handler returns `true` only if the action succeeded.
 - A cell that already exposes a visible button for the same action does not also need a custom action.
-- Adjustable controls (custom sliders, steppers, pickers): trait `.adjustable`, set `accessibilityValue`, implement `accessibilityIncrement()` / `accessibilityDecrement()`. Prefer native `UISlider`/`UIStepper`.
+- Adjustable controls (custom sliders, steppers, pickers): trait `.adjustable`, set `accessibilityValue`, implement `accessibilityIncrement()` / `accessibilityDecrement()`. Prefer native `UISlider`/`UIStepper`. A custom slider is **one** adjustable element: `.adjustable`
+  trait, `accessibilityValue` = the current value text, increment/decrement that step and clamp, and a
+  hint stating the min and max labels. When the control is read-only, increment/decrement change
+  nothing. The *host* screen sets the label; the component doesn't know what it measures.
 - Drag & drop / reorder: provide custom actions ("Move up", "Move down") or a reorder mode with buttons.
 - Time limits / auto-dismiss (toasts, banners): must last long enough to reach with VoiceOver and Switch Control, or announce via `UIAccessibility.post(.announcement, …)` and keep a persistent way to see the message again (WCAG 2.2.1).
 - Multi-finger or path-based gestures need a single-pointer alternative (WCAG 2.5.1).

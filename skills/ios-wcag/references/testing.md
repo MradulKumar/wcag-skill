@@ -12,6 +12,12 @@ as "Static", never as a pass for behavior. Run what applies:
 - Every new key exists in the base strings file and counts match across in-scope languages
   (`accessibility-elements.md` §4 sync check); keys are not duplicated.
 - Every new `@IBOutlet` has a `<outlet>` connection, and edited interface files parse: `xmllint --noout <file>`.
+- Every edited xib/storyboard parses (`xmllint --noout`), has no duplicate constraint `id`s, and any
+  stale `ambiguous="YES"` flag is listed for the user to confirm in the editor.
+- No `private` method in a subclass collides with a base-class hook (`setupFonts`, `setupAccessibility`,
+  `applyContrastColors`, register/deregister): grep the base chain.
+- Every localization key *used* in code exists in the strings files (extract `ax_[a-z0-9_]+` from the
+  changed files and grep each).
 - No `accessibilityConfiguration` label remains on dynamic-text elements.
 - Every `accessibilityElements` entry is declared and cast `as Any`.
 - For any shared component edited: list its callers (`grep -rn <TypeName>`) and say which were not checked.
