@@ -29,6 +29,8 @@ localization, helpers) instead of assuming any.
 | Finding → code triage (readout to file, which screen is live, controls with no outlet) | `references/triage.md` | any |
 | Accessibility audit in XCUITest, Inspector, manual test matrix | `references/testing.md` | evidence for all |
 
+The `android-wcag` skill has matching `triage.md`, `text-scaling-layout.md`, `project-config-template.md` and `patterns.md` §10–15.
+
 Plus `assets/AccessibilityHelpers.swift` — optional drop-in helpers (`makeButton`, `makeDecorative`,
 `announceError`, `setDynamicFont`, …).
 

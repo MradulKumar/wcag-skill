@@ -47,6 +47,17 @@ Concrete failure patterns (most map to an ATF check):
 | Link built with `ClickableSpan`, or a `URLSpan` with a null/relative URL (ATF applies this up to API 26) | Use `URLSpan` with an absolute URL, or a real button | `ClickableSpanCheck` |
 | Link text like "click here", "learn more", "this page" | Describe the destination (WCAG 2.4.4) | `LinkPurposeUnclearCheck` (English only) |
 
+Per-screen checks beyond the ATF list (fixes in `patterns.md`):
+- [ ] Groups (chips, checkboxes, radios, segmented) report position and selected state (§10); position is not overwritten at bind
+- [ ] Rows with info plus an action are one node with a custom action, disabled state guarded (§11)
+- [ ] Every field has a name distinct from its value; free-text fields keep a persistent visible label (§12)
+- [ ] Headings carry only their title: no value, no position, no description equal to the text (§2)
+- [ ] Custom views/holders: hooks in the base class, listeners registered once, dynamic subviews set up after build (§13)
+- [ ] Checkbox captions tappable ≥ 48dp; no listeners re-added on resume; no empty full-size clickables; availability announced once (§14)
+- [ ] Accessibility strings and error messages come from resources, with the project's prefix and language policy (§15)
+- [ ] Colors resolved from the view's theme and re-applied on `uiMode` change; no stored color constants (`patterns.md` §9)
+- [ ] Layout grows with font scale and switches layout past the threshold (`text-scaling-layout.md`)
+
 ATF's word-based checks only know English. For other locales, review the strings by hand and
 mark the finding **Manual**.
 

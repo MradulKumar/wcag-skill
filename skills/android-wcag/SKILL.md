@@ -27,7 +27,7 @@ say so and ask what to inspect instead.
 | TalkBack, labels, roles, reading order, announcements | `references/checklist.md` → Screen reader |
 | Voice Access, Switch Access, touch targets | `references/checklist.md` → Voice Access |
 | Rotation, landscape | `references/checklist.md` → Orientation |
-| How to fix it: Compose/Views code for names, grouping, errors, focus, dialogs, targets, font scale, motion | `references/patterns.md` |
+| How to fix it: Compose/Views code for names, grouping, group position ("x of y"), row actions, form fields, headings, errors, focus, dialogs, targets, sliders, shared custom-view setup, strings, font scale, motion | `references/patterns.md` |
 | How to test or prove a fix: ATF/Espresso/Compose checks, font-scale and TalkBack matrix | `references/testing.md` |
 | Evidence from a running app: A11y Auditor (optional, user-run), reading its findings | `references/runtime-audit.md` |
 | Text clips, fixed heights, layout that must grow or re-measure at large font scale | `references/text-scaling-layout.md` |
