@@ -23,6 +23,22 @@ run the app (otherwise use the static-only tier in `testing.md` §0):
 - UI source per screen: Storyboard, XIB, or code
 - Whether the project already has a unit/UI test target
 
+**Map the project's existing helpers first** (the references use the bundled names; the project's names win
+over `assets/AccessibilityHelpers.swift`). Run, and record what each finds:
+```bash
+grep -rnE "func (makeButton|makeHeading|makeDecorative|setAccessibility)" --include=*.swift --include=*.m .
+grep -rnE "func (setDynamicFont|setDynamicCustomFont|scaledFont)|UIFontMetrics" --include=*.swift .
+grep -rnE "ContrastMode|HighContrast|isDarkerSystemColorsEnabled" --include=*.swift .
+grep -rnE "Registry|Palette|UIColor\(named:" --include=*.swift . | head
+grep -rn "accessibilityViewIsModal\|announceScreenChange" --include=*.swift .
+grep -rhoE '"ax_[a-z0-9_]+"' --include=*.strings . | sort -u | head -50     # existing a11y keys, then their prefix
+```
+Read each helper's body (including its `nil` handling) before calling it. If a project helper exists, use it;
+offer the bundled one only when nothing equivalent is found.
+
+If `.ios-wcag.md` is missing, ask **once** for the in-scope languages and key prefix, and offer to create the
+file from the template so later runs don't re-infer them. Don't reuse existing keys silently to dodge the question.
+
 Never invent project paths or type names. Use what exists; propose additions, don't assume them.
 
 ## Step 1 — Pick the scope
@@ -44,6 +60,15 @@ Load only the reference files you need.
 If the input is a finding rather than a class name, run `references/triage.md` first: map the
 readout to code, decide which implementation is live, then continue below.
 
+### Which references to load for "make this screen compliant"
+
+Load `accessibility-elements.md` and `fonts-contrast.md` always, **plus**:
+- `orientation.md` when the screen has fixed heights, fields, a sheet/popup, or can clip in landscape or at large text;
+- `text-scaling-layout.md` when any text-bearing view has an exact height or width constraint;
+- `assistive-tech.md` when the screen has a tap-gesture view, a custom control, motion, color-only state, or swipe/long-press actions;
+- `triage.md` when the input is a finding rather than a class.
+State which you loaded and which you skipped, with the reason.
+
 ## Step 2 — Per-screen order (full compliance)
 
 1. **Orientation / layout** — layout moves first, because elements change container, not identity.
@@ -52,10 +77,12 @@ readout to code, decide which implementation is live, then continue below.
 4. **Verify**, then report.
 
 Read the whole screen first: view controller, its XIB/storyboard scene, base class, subclass overrides.
+**Re-read the view, interface file and controller right before editing**, and run `git status` and
+`git log -- <file>` to see what is committed or changed since you last looked; files may change under you.
 
 ## Hard rules (apply in every mode)
 
-1. **Ask before structural changes.** Adding a scroll view, or any layout change beyond fonts/colors, needs user confirmation of placement. If the user named the class and asked for orientation work, proceed with best-fit anchors and list them in the summary.
+1. **Ask before structural changes.** Adding a scroll view, or any layout change beyond fonts/colors, needs user confirmation of placement. If the user named the class and asked for orientation work, **or explicitly asked to fix clipping/cut-off content**, that counts as approval: proceed with best-fit anchors and list the structural change in the summary.
 2. **Don't change shared helpers/base classes/components for one screen's quirk.** Handle screen-specific
    behavior in the screen's own class. Editing a shared component is allowed when the change is
    **additive and defaults to the old behavior** (a new property that is `nil`/`false` by default,

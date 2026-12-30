@@ -17,6 +17,11 @@ Do this each time an element is added to a screen.
    string set in code is never spoken. Remove it for dynamic-text elements. Keeping it as an
    XCUITest identifier is OK only if `setupAccessibility()` overrides `accessibilityLabel` in code
    (code wins). Never use internal IDs (`"btnClose"`) as labels — VoiceOver speaks them verbatim.
+   **Components that cache accessibility state at init** (a reused subclass whose own `setupAccessibility()`
+   copies the nib's hard-coded title into `accessibilityLabel`) keep speaking that text after the screen
+   sets a localized title. Don't edit the shared component (SKILL.md rule 2): refresh the label from the
+   screen after localizing (`button.accessibilityLabel = button.title(for: .normal)`, or the localized key).
+   Find them with `grep -rn "accessibilityLabel =" <reused subclasses>`.
 4. **Register in `setupAccessibility()`** by role:
 
    | Element role | Call |
@@ -102,6 +107,12 @@ parent makes UIKit ignore children, no need to disable them.
 phrase (starts with a verb: "Opens…", "Shares…"). Never make hint == label. Add missing action
 keys (`ax_open`, `ax_share`, …) before shipping.
 
+**Hint wording.** Existing one-word action keys (`ax_select`, `ax_remove`) composed into "double tap to <verb>"
+read awkwardly ("Double tap to Select") and say nothing specific. Reusing a generic key is acceptable only when the
+action's result is obvious from the label. Where it isn't (a control that opens the camera, a picker, a destructive
+action), add a **real hint key** with a full phrase ("Opens the camera") and the same lowercase/sentence style
+across languages. Ask about locale scope (SKILL.md Step 0) before adding keys.
+
 ## 4 — Localization of accessibility strings
 
 All labels, hints and announcements are localized — never hardcode English in `setupAccessibility()`
@@ -168,7 +179,12 @@ rounded card/sheet over a dimmed background (even without a shared base class).
        UIAccessibility.announceScreenChange(focusOn: self.closeButton.isHidden ? self.titleLabel : self.closeButton)
    })
    ```
-3. Put 1+2 in a shared dialog base class once if there is one. A presented popup has no nav bar —
+3. Put 1+2 in a shared dialog base class once if there is one. **If the base already posts focus** (to its
+   container or the first control) and a screen wants focus elsewhere (a title, a close button), don't edit
+   the base per screen. Either add one additive, default-`nil` hook to the base once
+   (`var accessibilityInitialFocusView: UIView?`, used by the base's own focus post; allowed under SKILL.md rule 2),
+   or post `.screenChanged` from the subclass after the base's post (its `viewDidAppear`, delayed past the
+   presentation animation), and confirm the later post wins on a device. A presented popup has no nav bar —
    never target `navigationController?.navigationBar`.
 4. Close button has a label (reuse a generic key) and `.button` trait.
 

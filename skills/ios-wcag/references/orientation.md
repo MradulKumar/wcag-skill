@@ -245,6 +245,19 @@ Smallest supported iPhone + a notched iPhone, portrait and landscape:
 - [ ] VoiceOver order matches visual order; scroll contents reachable; decorative skipped
 - [ ] Moved items identical in portrait
 
+## 9 — Self-sizing sheets and popups
+
+A presented sheet/popup with a **hard-coded height** (a constant per layout) clips when the content gets
+taller (redesign, larger text, extra rows). Replace the constant with four parts:
+1. **Fitted height:** `contentView.systemLayoutSizeFitting(CGSize(width: sheetWidth, height: UIView.layoutFittingCompressedSize.height), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height`,
+   measured at the real width after the fonts are set.
+2. **Plus the bottom safe-area inset** (home indicator), so the last control isn't under it.
+3. **Capped to the screen** (available height minus top safe area/margin).
+4. **Scroll fallback:** when the fitted height exceeds the cap, the content lives in a `UIScrollView` (ask first,
+   rule 1 unless the user asked to fix clipping) so everything stays reachable.
+Recompute on a content-size-category change and rotation. Note: a **hidden view in a plain (non-stack) layout
+still reserves its space**; collapse its constraints or use a stack view, or the fitted height is too tall.
+
 ## Known cases not yet covered (propose a rule when you hit one)
 Code-only screens · presented dialogs/bottom sheets in landscape · multiple fields in different
 rows (next/previous) · rotating with keyboard open when dismissal loses input (consider a

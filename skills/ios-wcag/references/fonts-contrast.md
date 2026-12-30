@@ -71,6 +71,8 @@ Required for every screen **and** every `UITableViewCell`/`UICollectionViewCell`
 - [ ] `adjustsFontForContentSizeCategory = true` everywhere
 - [ ] Word-wrapping set explicitly where needed
 - [ ] No double-scaling
+- [ ] `height == N` on text-bearing controls (buttons, labels, fields) is replaced by `height >= N`, as part of
+      this Dynamic Type fix, not a separate layout change (`text-scaling-layout.md` §A)
 
 ### Color / contrast
 - [ ] Observers for contrast change **and** `UIContentSizeCategory.didChangeNotification`,
@@ -100,6 +102,12 @@ Required for every screen **and** every `UITableViewCell`/`UICollectionViewCell`
   (Xcode: Attributes inspector → Appearances → High Contrast). Text ≥ 4.5:1, UI components ≥ 3:1,
   interactive colors noticeably darker. **Hex values come from design — `[manual]`, never invent them.**
 - Remove duplicate/near-duplicate colorsets; one canonical name per color.
+- **Report colors without a high-contrast variant.** For every registry/asset color you wire or reuse, check its
+  `Contents.json` for the `"contrast"`/`"high"` appearance:
+  ```bash
+  grep -L '"value" *: *"high"' <Assets.xcassets>/<ColorName>.colorset/Contents.json   # lists colorsets with none
+  ```
+  Don't claim the screen supports high contrast for a color that lacks one; list it under `[manual]` for design.
 
 ## Verification
 

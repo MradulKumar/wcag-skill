@@ -54,6 +54,10 @@ Modifier.semantics { role = Role.Switch }              // custom control: set th
   `contentDescription` equal to the visible text (it reads twice).
 - `clearAndSetSemantics { contentDescription = "…" }` replaces all child semantics; use it for a row whose summary is better than its parts. The visible text must stay inside the spoken text (Label in Name).
 - To hide something from TalkBack in Compose: `Modifier.clearAndSetSemantics {}` (or `invisibleToUser()` where available).
+- **Title and value read as one element:** a container with `importantForAccessibility="yes"` and a
+  `contentDescription` (or an accessibility delegate) of "title: value", children `importantForAccessibility="no"`
+  (build the text from the live strings, rebuild on change). Compose: `Modifier.semantics(mergeDescendants = true)`.
+  A label beside an input uses `android:labelFor` or `TextInputLayout`'s label instead (§12).
 - `Checkbox(onCheckedChange = null)` inside a `clickable` row avoids two actionable nodes (see `DuplicateClickableBoundsCheck`).
 
 Views:
@@ -216,6 +220,8 @@ change re-runs them.
 - **Checkbox captions are tappable** with a hit area ≥ 48dp (`Modifier.toggleable` on the row, or caption
   forwarding to the control). Don't add listeners in `onResume`/`onStart` with `addXListener`-style calls
   (they accumulate and can toggle twice): set once, or use idempotent setters (`setOnClickListener`).
+- **Transparent overlay over a row:** move the click to the row itself, give the row the combined label and
+  `Role.Button`, and hide the overlay from TalkBack (`importantForAccessibility="no"` / `clearAndSetSemantics {}`).
 - **Useless controls:** a full-size transparent clickable with an empty handler → remove it, or
   `importantForAccessibility="no"` / `clearAndSetSemantics {}`; decorative images `contentDescription = null`.
 - **Announce availability:** when a control becomes available ("send again" after a timer), announce on the
@@ -232,3 +238,13 @@ prefix (default `a11y_<screen>_<element>_<label|hint|state>`), including error m
 folders receive them is the **language policy** (designated languages or all) from `.android-wcag.md`;
 if missing, ask. Android silently falls back to the default language for a missing translation, so a missing
 copy is not a visible failure. Search existing strings before adding; append, don't reorder.
+
+## 16 — Keyboard, IME and error focus
+
+- Every `EditText`/field sets `inputType` and an IME action: `imeOptions="actionNext"` between fields,
+  `actionDone` on the last. Multi-line fields need an explicit way to close the keyboard (a visible Done
+  control or an IME action); handle `onEditorAction` to clear focus.
+- **Focus the error after the keyboard closes** only when TalkBack is on
+  (`AccessibilityManager.isTouchExplorationEnabled`), only if the field was edited and that same field has
+  the error. Send `sendAccessibilityEvent(TYPE_VIEW_FOCUSED)` (or a polite announcement) on the error view
+  after a short delay; set `accessibilityLiveRegion` on the error so later text changes are announced.

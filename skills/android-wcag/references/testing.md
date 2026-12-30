@@ -13,6 +13,9 @@ Report it as "Static", never as a pass for behavior. Run what applies:
 - No hard-coded user-facing literal passed to `contentDescription`, `stateDescription`, `announceForAccessibility`.
 - No private method collides with a base-class hook (`applyAccessibility`, `applyColors`, `applyFonts`).
 - For any shared component edited: list its usages (`grep -rn <Name>`) and say which were not checked.
+- After a merge or rebase, grep every symbol you added (dimens, styles, extension functions, strings) to confirm it still exists.
+- Cheap checks when allowed: `./gradlew lint` and `assembleDebug`, plus the XML parse above. Without them,
+  report "static checks only" and name what was not tested: font scales 1.0 / 1.3 / 2.0 and the display-size setting, and the devices used.
 - Stale `tools:ignore`/`@SuppressLint`/lint-baseline entries for accessibility checks are listed, not removed.
 
 **Hand-off checklist for the user** (everything the agent could not prove), per touched screen:

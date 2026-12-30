@@ -22,6 +22,9 @@ as "Static", never as a pass for behavior. Run what applies:
 - Every `accessibilityElements` entry is declared and cast `as Any`.
 - For any shared component edited: list its callers (`grep -rn <TypeName>`) and say which were not checked.
 
+- List every **focus target** you added or changed (`screenChanged`/`layoutChanged` posts and their argument
+  views) so the user can confirm each lands on a device.
+
 **Hand-off checklist for the user** (everything the agent could not prove), per touched screen:
 - [ ] VoiceOver readout of each changed element matches the expected string (record it)
 - [ ] Swipe order matches visual order; focus lands where intended after open, close and error

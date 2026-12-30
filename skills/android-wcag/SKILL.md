@@ -40,13 +40,18 @@ say so and ask what to inspect instead.
 2. Never invent color values or sizes — extract them from the project.
 3. Fix shared tokens/components once, not per screen. Editing shared code is allowed when the change is
    **additive and defaults to the old behavior** (a new parameter/attribute with a default, no change for
-   existing callers) or the user/ticket asks for the shared fix. Either way, list every caller affected and
+   existing callers) or the user/ticket asks for the shared fix. Additive-only helpers are fine when several screens need them; say so in the report. Either way, list every caller affected and
    which you did not check. A non-additive change: ask first.
 4. Don't add `contentDescription` where native semantics already give the right name. Name a control once (parent or child, not both); never put the role or state in the name; decorative content gets `null` / `importantForAccessibility="no"`, not an empty string.
 5. Don't edit generated or third-party code.
 6. Never install or enable tools on a device (APKs, accessibility services, the runtime auditor) yourself. Offer them and let the user run them.
 7. A code scan is not an audit. Mark TalkBack, Voice Access and font-scale results **Not verified**
    unless they were actually run on a device or emulator.
+
+## Before re-reading files
+
+Layout files can change under you: check `git status` (and unsaved layout-editor edits, ask the user) before
+re-reading a layout you edited earlier.
 
 ## Parallel work
 
